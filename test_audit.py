@@ -1,4 +1,6 @@
 import itertools
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 
 import numpy as np
@@ -72,6 +74,26 @@ class TestReconstruction(unittest.TestCase):
     def setUpClass(cls):
         cls.rows, cls.counts = load()
         cls.estimates = variants(cls.rows, cls.counts)
+
+    def test_malformed_profiles(self):
+        header, *rows = Path(__file__).with_name("profiles.csv").read_text().splitlines()
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "profiles.csv"
+            for first, second in [(header + ",minutes", rows[0] + ",60"),
+                                  (header, rows[0] + ",60"),
+                                  (header, rows[0].rsplit(",", 1)[0])]:
+                path.write_text("\n".join([first, second, *rows[1:]]), encoding="utf-8")
+                with self.subTest(header=first, row=second), self.assertRaises(ValueError):
+                    load(path)
+
+    def test_published_contributions(self):
+        j = TERMS.index("in_person")
+        changes = contributions(self.estimates)
+        for profile, expected in {4: -0.1709, 12: -0.3804, 13: -0.1868, 14: -0.0913}.items():
+            self.assertAlmostEqual(changes[profile][j], expected, places=4)
+        drop = self.estimates[frozenset(SUGGESTED)][j] - self.estimates[frozenset()][j]
+        self.assertAlmostEqual(drop, -0.8294, places=4)
+        self.assertEqual(round(100 * changes[12][j] / drop), 46)
 
     def test_documented_versions(self):
         self.assertEqual(len(self.estimates), 16)

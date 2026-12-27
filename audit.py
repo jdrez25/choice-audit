@@ -37,7 +37,16 @@ def encode(row):
 
 def load(path=Path(__file__).with_name("profiles.csv")):
     with open(path, newline="", encoding="utf-8") as f:
-        rows = list(csv.DictReader(f))
+        reader = csv.DictReader(f)
+        fields = {"id", "choices", "price", "same_race", "in_person", "age", "same_gender", "minutes"}
+        header = reader.fieldnames or []
+        if len(header) != len(fields) or set(header) != fields:
+            raise ValueError("expected one column per profile field")
+        rows = list(reader)
+    for row in rows:
+        if None in row or None in row.values():
+            raise ValueError("wrong number of fields in profile row")
+        encode(row)
     if [int(r["id"]) for r in rows] != list(range(1, 17)):
         raise ValueError("expected profile IDs 1 through 16 in set order")
     counts = np.array([int(r["choices"]) for r in rows]).reshape(4, 4)
