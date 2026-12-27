@@ -49,8 +49,11 @@ def load(path=Path(__file__).with_name("profiles.csv")):
         encode(row)
     if [int(r["id"]) for r in rows] != list(range(1, 17)):
         raise ValueError("expected profile IDs 1 through 16 in set order")
-    counts = np.array([int(r["choices"]) for r in rows]).reshape(4, 4)
-    if (counts < 0).any() or (counts.sum(axis=1) != 20).any():
+    values = [int(r["choices"]) for r in rows]
+    if any(not 0 <= value <= 20 for value in values):
+        raise ValueError("each profile must have 0 to 20 choices")
+    counts = np.array(values).reshape(4, 4)
+    if (counts.sum(axis=1) != 20).any():
         raise ValueError("expected 20 choices per set")
     return rows, counts
 

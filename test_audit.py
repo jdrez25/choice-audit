@@ -86,6 +86,19 @@ class TestReconstruction(unittest.TestCase):
                 with self.subTest(header=first, row=second), self.assertRaises(ValueError):
                     load(path)
 
+    def test_choice_counts_cannot_wrap_to_twenty(self):
+        lines = Path(__file__).with_name("profiles.csv").read_text().splitlines()
+        # Four such counts sum to 2**64 + 20, which wraps to 20 in int64.
+        for i in range(1, 5):
+            fields = lines[i].split(",")
+            fields[1] = str(2**62 + 5)
+            lines[i] = ",".join(fields)
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "profiles.csv"
+            path.write_text("\n".join(lines), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                load(path)
+
     def test_published_contributions(self):
         j = TERMS.index("in_person")
         changes = contributions(self.estimates)
