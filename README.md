@@ -1,8 +1,10 @@
 # Which profile moved the estimate?
 
-Profile 12 offered a video appointment in every surviving version of a therapist-choice survey. Only its age and duration labels changed. Yet it accounts for **46% of the drop in the fitted in-person coefficient** when switching from the final regression table to the suggested design.
+I changed the age and session length on a video appointment. Why did that move the estimate of how much people preferred to see a therapist in person?
 
-Twenty people each picked one of four therapist profiles in four sets. The records disagree about four of the 16 profiles. Holding all 80 choices fixed, this audit fits every combination of those four substitutions and measures how each one changes the model.
+In my survey, 20 people each chose a therapist from four profiles, four times. When I went back through the records, four of the 16 profiles differed across versions. I kept all 80 choices fixed and fit the model for every combination of those changes.
+
+Profile 12 offered a video appointment in every version. At a penalty of 1, its age and duration labels accounted for **46% of the drop in the fitted in-person coefficient** between the final regression table and the suggested design.
 
 ## How a video appointment affects the in-person coefficient
 
@@ -48,7 +50,7 @@ The data term is a sum over all choices. The gradient uses expected minus observ
 
 ## Source and limits
 
-[The data](profiles.csv) are aggregate counts and profile attributes reconstructed from Jack Dresner's 2023 survey notes (pp. 3–4) and the written profile list in the research outline. The separate overall-favorite question and assigned ratings are excluded. The original project used ratings and linear regression. This is a later reanalysis of the counts. It includes no individual response records.
+[The data](profiles.csv) are aggregate counts and profile attributes reconstructed from my 2023 survey notes (pp. 3–4) and the written profile list in the research outline. The separate overall-favorite question and assigned ratings are excluded. The original project used ratings and linear regression. This is a later reanalysis of the counts. It includes no individual response records.
 
 Reference categories are $150, a different race, video, within 40 years, a different gender and 60 minutes. Relative-age categories preserve the survey's overlapping labels. Price is categorical. All coefficients are on the log relative-odds scale and depend on these reference choices under regularization.
 
